@@ -249,8 +249,11 @@ fi
 #[[ -s $HOME/.pythonbrew/etc/bashrc ]] && source $HOME/.pythonbrew/etc/bashrc
 
 # path
-export PATH=$PYTHON_HOME/bin:$PATH
-export MANPATH=$PYTHON_HOME/share/man:$MANPATH
+# Unset PYTHON_HOME would put a bare /bin ahead of /opt/local/bin.
+if [[ -n $PYTHON_HOME ]]; then
+  export PATH=$PYTHON_HOME/bin:$PATH
+  export MANPATH=$PYTHON_HOME/share/man:$MANPATH
+fi
 
 # python settings
 export PYTHONIOENCODING=UTF-8
@@ -347,6 +350,8 @@ export ZPLUG_HOME=~/.zplug
 
 if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+  # tmux panes inherit that script's guard, so it skips PATH there; give Nix the same place everywhere.
+  export PATH=$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
 fi
 
 # end
@@ -366,3 +371,6 @@ export ECC_OBSERVER_TIMEOUT_SECONDS=300
 # CCB startup and local socket budgets are separate from hook timeouts.
 export CCB_STARTUP_TRANSACTION_TIMEOUT_S=120
 export CCB_CCBD_CLIENT_TIMEOUT_S=30
+
+# /etc/zprofile (path_helper) reorders PATH in login shells, which every tmux pane is; .zprofile restores this.
+ZSHENV_PATH=$PATH

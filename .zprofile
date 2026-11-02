@@ -29,6 +29,9 @@ compctl -K _pip_completion pip
 
 
 # MacPorts Installer addition on 2024-07-01_at_20:45:36: adding an appropriate PATH variable for use with MacPorts.
-export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+# export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
 # Finished adapting your PATH environment variable for use with MacPorts.
+
+# Undo path_helper's reorder from /etc/zprofile: .zshenv's order first, then the dirs only it adds (PATH is unique).
+[[ -n $ZSHENV_PATH ]] && PATH=$ZSHENV_PATH:$PATH
 
