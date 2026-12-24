@@ -368,6 +368,13 @@ export HISTFILE=$HOME/.zsh_history
 # ECC observer tuning (= timeout 300s to reduce Haiku analysis timeout rate)
 export ECC_OBSERVER_TIMEOUT_SECONDS=300
 
+# Claude Code: never kill background shells (dev servers, tests) when memory runs low.
+# Without this, Claude Code stops them while a session is idle and tells the session
+# not to restart them until the user asks, so long-running work silently stalls.
+# Claude Code reads it only at startup, so it lives here (every zsh, login or not,
+# interactive or not, tmux panes included). ~/.claude/settings.json env sets it too.
+export CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1
+
 # CCB startup and local socket budgets are separate from hook timeouts.
 export CCB_STARTUP_TRANSACTION_TIMEOUT_S=120
 export CCB_CCBD_CLIENT_TIMEOUT_S=30

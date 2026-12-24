@@ -8,6 +8,7 @@
     excludesfile = /Users/ikeda/.gitignore_global
 	  pager = diff-so-fancy | less --tabs=4 -RFX
     autoCRLF = false
+	hooksPath = /Users/ikeike/.git-hooks
 [alias]
     st = status
     ci = commit
