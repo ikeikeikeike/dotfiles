@@ -198,11 +198,13 @@ export SBT_OPTS="-Xmx1024m -Xms512m -Xss128m -Dfile.encoding=UTF8"
 
 ## #nodejs ###
 
-if [[ -f ~/.nvm/nvm.sh ]]; then
-  source ~/.nvm/nvm.sh
-fi
-if [[ -f /opt/local/share/nvm/init-nvm.sh ]]; then
-  source /opt/local/share/nvm/init-nvm.sh
+if [[ -o interactive || -o login ]]; then
+  if [[ -f ~/.nvm/nvm.sh ]]; then
+    source ~/.nvm/nvm.sh
+  fi
+  if [[ -f /opt/local/share/nvm/init-nvm.sh ]]; then
+    source /opt/local/share/nvm/init-nvm.sh
+  fi
 fi
 
 
@@ -247,8 +249,11 @@ fi
 #[[ -s $HOME/.pythonbrew/etc/bashrc ]] && source $HOME/.pythonbrew/etc/bashrc
 
 # path
-export PATH=$PYTHON_HOME/bin:$PATH
-export MANPATH=$PYTHON_HOME/share/man:$MANPATH
+# Unset PYTHON_HOME would put a bare /bin ahead of /opt/local/bin.
+if [[ -n $PYTHON_HOME ]]; then
+  export PATH=$PYTHON_HOME/bin:$PATH
+  export MANPATH=$PYTHON_HOME/share/man:$MANPATH
+fi
 
 # python settings
 export PYTHONIOENCODING=UTF-8
@@ -256,8 +261,10 @@ export PYTHONIOENCODING=UTF-8
 # Import virtualenvwrapper
 export WORKON_HOME=$HOME/.virtualenvs
 # virtualenvwrapper
-if command -v virtualenvwrapper.sh &> /dev/null; then
-  source "$(command -v virtualenvwrapper.sh)" 2>/dev/null
+if [[ -o interactive || -o login ]]; then
+  if command -v virtualenvwrapper.sh &> /dev/null; then
+    source "$(command -v virtualenvwrapper.sh)" 2>/dev/null
+  fi
 fi
 
 ## extra virtualenv
@@ -331,8 +338,10 @@ if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then source "$HOME/google-cloud
 # The next line enables shell command completion for gcloud.
 if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]; then source "$HOME/google-cloud-sdk/completion.zsh.inc"; fi
 
-if [ -x "$(command -v phantom)" ]; then
-  eval "$(phantom completion zsh)" 
+if [[ -o interactive ]]; then
+  if [ -x "$(command -v phantom)" ]; then
+    eval "$(phantom completion zsh)"
+  fi
 fi
 
 
@@ -341,6 +350,8 @@ export ZPLUG_HOME=~/.zplug
 
 if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+  # tmux panes inherit that script's guard, so it skips PATH there; give Nix the same place everywhere.
+  export PATH=$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
 fi
 
 # end
@@ -356,3 +367,17 @@ export HISTFILE=$HOME/.zsh_history
 
 # ECC observer tuning (= timeout 300s to reduce Haiku analysis timeout rate)
 export ECC_OBSERVER_TIMEOUT_SECONDS=300
+
+# Claude Code: never kill background shells (dev servers, tests) when memory runs low.
+# Without this, Claude Code stops them while a session is idle and tells the session
+# not to restart them until the user asks, so long-running work silently stalls.
+# Claude Code reads it only at startup, so it lives here (every zsh, login or not,
+# interactive or not, tmux panes included). ~/.claude/settings.json env sets it too.
+export CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1
+
+# CCB startup and local socket budgets are separate from hook timeouts.
+export CCB_STARTUP_TRANSACTION_TIMEOUT_S=120
+export CCB_CCBD_CLIENT_TIMEOUT_S=30
+
+# /etc/zprofile (path_helper) reorders PATH in login shells, which every tmux pane is; .zprofile restores this.
+ZSHENV_PATH=$PATH
